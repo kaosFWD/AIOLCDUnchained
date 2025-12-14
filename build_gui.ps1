@@ -12,7 +12,6 @@ python -m PyInstaller `
     --hidden-import q565_rust `
     --collect-all q565_rust `
     --add-data "fonts;fonts" `
-    --add-data "frames;frames" `
     --add-data "OpenHardwareMonitor;OpenHardwareMonitor" `
     kraken_gui.py
 
