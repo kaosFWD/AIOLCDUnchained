@@ -88,5 +88,5 @@ lcd.deleteAllBuckets()
 lcd.createBucket(0, size=len(gifData))
 
 
-lcd.writeGIF(gifData, 0, fast=False)
+lcd.writeGIF(gifData, 0)
 lcd.setLcdMode(0x4, 0x0)

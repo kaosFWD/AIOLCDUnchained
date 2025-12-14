@@ -1,0 +1,63 @@
+{
+  "gif_path": "C:/Users/djkao/Pictures/NZXT/Circle Loop.gif",
+  "recent_gifs": [
+    "C:/Users/djkao/Pictures/NZXT/Circle Loop.gif",
+    "C:/Users/djkao/Pictures/NZXT/NERV.gif"
+  ],
+  "gif_rotation_ui": 0,
+  "display_gif_speed": 0.5,
+  "language": "it",
+  "show_cpu": true,
+  "show_gpu": true,
+  "show_cpu_ring": true,
+  "show_gpu_ring": false,
+  "start_minimized": false,
+  "run_at_startup": false,
+  "font_path": "fonts/Morvien-Regular.ttf",
+  "font_size": 68,
+  "label_color": "#FFFFFF",
+  "cpu_color_low": "#00B400",
+  "cpu_color_mid": "#FFA500",
+  "cpu_color_high": "#FF0000",
+  "cpu_warn": 60,
+  "cpu_crit": 85,
+  "gpu_color_low": "#00B4FF",
+  "gpu_color_mid": "#FFA500",
+  "gpu_color_high": "#FF0000",
+  "gpu_warn": 60,
+  "gpu_crit": 75,
+  "gpu_max_temp": 100,
+  "ring_thickness": 30,
+  "cpu_ring_dynamic": true,
+  "gpu_ring_dynamic": true,
+  "cpu_ring_color": "#00B400",
+  "gpu_ring_color": "#00B4FF",
+  "auto_wallpaper_enabled": true,
+  "auto_wallpaper_rules": [
+    {
+      "process": "pioneergame.exe",
+      "gif_path": "C:/Users/djkao/Pictures/NZXT/arc-raiders.gif"
+    }
+  ],
+  "custom_metrics": [
+    {
+      "enabled": true,
+      "label": "Custom",
+      "sensor_id": "",
+      "max_value": 300.0,
+      "pos_x": 200,
+      "pos_y": 90,
+      "size": 30,
+      "format": "{value:.1f}",
+      "color": "#00B4FF",
+      "show_ring": true,
+      "show_value": true
+    }
+  ],
+  "cpu_ring_sensor": "/intelcpu/0/load/0",
+  "gpu_ring_sensor": "",
+  "cpu_ring_max": 100.0,
+  "gpu_ring_max": 100.0,
+  "custom_max_items": 6,
+  "overlay_rotation_ui": 0
+}

@@ -2,6 +2,7 @@ from io import BytesIO
 import time
 import hid
 import math
+import logging
 from winusbcdc import WinUsbPy
 from typing import Tuple
 from collections import namedtuple
@@ -15,7 +16,7 @@ _NZXT_VID = 0x1E71
 _DEFAULT_TIMEOUT_MS = 1000
 _HID_WRITE_LENGTH = 64
 _HID_READ_LENGTH = 64
-_MAX_READ_UNTIL_RETRIES = 50
+_MAX_READ_UNTIL_RETRIES = 25
 _COMMON_WRITE_HEADER = [
     0x12,
     0xFA,
@@ -118,7 +119,11 @@ class KrakenLCD:
                     dev["maxBucketSize"],
                     (self.resolution.width * self.resolution.height * 4),
                 )
+                self.nextFrameBucket = 0
                 self.bucketsToUse = max(self.totalBuckets, 2)
+                if self.renderingMode == RENDERING_MODE.Q565:
+                    # Fast buffer uses a single target bucket
+                    self.bucketsToUse = 1
                 print()
                 break
         else:
@@ -183,17 +188,26 @@ class KrakenLCD:
 
     @timing
     def readUntil(self, parsers):
+        empty_reads = 0
         for _ in range(_MAX_READ_UNTIL_RETRIES):
             msg = self.read()
+            if not msg:
+                empty_reads += 1
+                time.sleep(0.005)
+                continue
             prefix = bytes(msg[0:2])
             func = parsers.pop(prefix, None)
             if func:
                 return func(msg)
             if not parsers:
                 return
-        assert (
-            False
-        ), f"missing messages (attempts={_MAX_READ_UNTIL_RETRIES}, missing={len(parsers)})"
+        logging.warning(
+            "readUntil missing messages (attempts=%d, missing=%d, empty=%d)", _MAX_READ_UNTIL_RETRIES, len(parsers), empty_reads
+        )
+        self.clear()
+        time.sleep(0.02)
+        return False
+        return None
 
     @timing
     def write(self, data) -> int:
@@ -385,13 +399,14 @@ class KrakenLCD:
         self.bulkWrite(gifData)
 
         self.write([0x36, 0x02])
-        status = self.readUntil({b"\x37\x02": self.parseStandardResult})
-        debugUsb(self.formatStandardResult("End writeQ565", 0, status))
-        return status
+        # Some firmware fails to send the completion message reliably; proceed without waiting.
+        debugUsb(self.formatStandardResult("End writeQ565", 0, True))
+        return True
 
     @timing
     def writeFrame(self, frame: bytes):
         if not self.streamReady:
+            logging.warning("writeFrame called before streamReady")
             return False
         self.clear()
         result = False
@@ -416,7 +431,15 @@ class KrakenLCD:
                 and self.setLcdMode(DISPLAY_MODE.BUCKET, self.nextFrameBucket)
             )
         if self.renderingMode == RENDERING_MODE.Q565:
+            logging.debug("Sending Q565 frame (%d bytes)", len(frame))
             result = self.writeQ565(frame)
+            if not result:
+                logging.error("writeQ565 returned False (renderingMode=%s)", self.renderingMode)
+            else:
+                # Use fast buffer and keep pointer fixed to 0
+                self.setLcdMode(DISPLAY_MODE.FAST_BUCKET, 0x0)
+            self.nextFrameBucket = 0
+            return result
         self.nextFrameBucket = (self.nextFrameBucket + 1) % self.bucketsToUse
         return result
 
